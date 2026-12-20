@@ -10,11 +10,18 @@ assert.equal(wave.toString('ascii',0,4),'RIFF');
 assert.equal(wave.readUInt32LE(wave.indexOf('data')+4)/wave.readUInt32LE(28),30);
 let stack=0,draws=0;
 const ctx={
- getImageData:()=>({data:new Uint8Array(186*46*4)}),
+ getImageData:(x,y,w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+ createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
  createLinearGradient:()=>({addColorStop(){}}),
  save(){stack++},restore(){assert.ok(stack-- > 0)},
  drawImage(image,x,y,w,h,...rest){
-  assert.ok([x,y,w,h,...rest].every(Number.isFinite));
+  assert.ok([x,y].every(Number.isFinite));
+  if(w===undefined){
+   assert.equal(image.width,290);assert.equal(image.height,250);
+   assert.ok(y>235&&y+image.height<530);
+   return;
+  }
+  assert.ok([w,h,...rest].every(Number.isFinite));
   assert.ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=image.naturalWidth&&y+h<=image.naturalHeight,image.src);
   draws++;
  }
@@ -48,18 +55,39 @@ for (const act of acts) {
   start=end;
  }
 }
-for(let p=0;p<4;p+=.025) render(p,0,0,-1);
+for(let p=0;p<9.1;p+=.025) render(p,0,0,-1);
+assert.equal(restFrames.filter(Boolean).length,32);
+assert.ok(offsets.every(o=>Math.abs(o.dx)<1.1&&Math.abs(o.dy)<4));
+assert.ok(offsets.every(o=>o.v+chest.y>200&&o.v+chest.y<440));
+const originalRender=render;
+const poses=[];
+render=(...args)=>{poses.push(args[1]);originalRender(...args)};
+function checkRelease(end){
+ poses.length=0;
+ for(const offset of [.08,.11,.15,.21,.28]){t=end+offset;animate()}
+ assert.equal(poses.join(','),'1,1,40,40,0');
+}
+function playThrough(from,to){
+ poses.length=0;
+ for(t=from;t<to;t+=1/60)animate();
+ assert.ok(poses.includes(3));
+ assert.ok(!poses.includes(43));
+}
 buffer={};
 for(let i=0;i<4;i++) {t=i*.08;begin('pointer');t+=.03;release('pointer')}
 assert.equal(combo.length,3);
 assert.equal(last.count,3);
 assert.ok(last.end-last.start>.60);
-t=4;begin('keyboard');t=5;release('keyboard');
+playThrough(t,last.end);
+checkRelease(last.end);
+t=4;begin('keyboard');playThrough(4,5);t=5;release('keyboard');
 assert.ok(Math.abs(last.end-5.21)<.001);
-t=8;begin('keyboard');t=11.05;animate();
+checkRelease(last.end);
+t=8;begin('keyboard');playThrough(8,11);t=11.05;animate();
 assert.equal(owner,null);assert.equal(last.end,11);
+checkRelease(last.end);
 reset();
 `,run);
 assert.equal(stack,0);
 assert.ok(draws>1000);
-console.log('Passed all six routines, sprite bounds, tap cap, release, hold cap and 30-second audio checks.');
+console.log('Passed six routines, sprite bounds, breathing range, tap and hold recovery, input caps and 30-second crowd checks.');

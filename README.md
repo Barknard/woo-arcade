@@ -12,7 +12,7 @@ Tap the gold button or press Space. Up to three quick taps form a combo. Hold to
 
 ## Animation
 
-The resting stance cycles through four drawn breathing frames. The first entrance starts after 4.5 seconds of inactivity. The full rotation includes the performers, a pec flex, necklace reveal, hair sweep, aviators and keys, and a watch pose. Flair rests for ten seconds between routines. Using the button interrupts the current act. Reduced motion skips the idle routines.
+A quiet breath lifts the chest and lapels over 1.75 seconds, settles over 2.55 seconds, then pauses briefly. The face, hands and belt stay fixed. After a Woo, two closed-mouth poses lower his arms. The first entrance starts after 4.5 seconds of inactivity. The full rotation includes the performers, a pec flex, necklace reveal, hair sweep, aviators and keys, and a watch pose. Flair rests for ten seconds between routines. Using the button interrupts the current act. Reduced motion skips the idle routines.
 
 - `site/art.js` draws the arena, lighting, title, and character frames.
 - `site/moves.js` draws the group sequence, shoulder dance, and swinging key fob.
@@ -23,6 +23,6 @@ The resting stance cycles through four drawn breathing frames. The first entranc
 
 ## Review changes
 
-Run `node tests/check.mjs` with Node 22 or later. It exercises all six timelines and checks sprite bounds, tap and hold behavior, and crowd duration. Open `tests/poses.html` in a browser to compare the frames. Run `python build.py` after changes to refresh the portable file.
+Run `node tests/check.mjs` with Node 22 or later. It exercises all six timelines and checks sprite bounds, breathing range, tap and hold recovery, and crowd duration. To compare frames, serve the repository root with `python -m http.server 8349 --bind 127.0.0.1` and open [the pose review](http://127.0.0.1:8349/tests/poses.html). Run `python build.py` after changes to refresh the portable file.
 
 The shoulder movement follows the alternating forward and back isolation described by [La Dans](https://ladansfitness.com/basic-movements/) and [London Belly Dance](https://www.londonbellydance.com/more-belly-dance-moves-beyond-the-hips/).

@@ -91,10 +91,55 @@ const crops=[[7,4,621,611],[643,4,586,611],[4,632,603,608],[608,628,646,612],
  [24,4,587,614],[644,4,593,614],[19,632,597,615],[634,632,616,615],
  [9,5,611,610],[642,5,599,610],[0,631,620,611],[621,631,633,611],
  [8,4,616,610],[626,4,628,610],[8,628,616,613],[626,628,628,613]];
-// The inhalation and exhalation have different timing. Each cel is drawn
-// at its native scale. The head, neck and robe stay together.
-const idleCels=[[.49,32],[.91,34],[1.28,33],[1.99,35],[2.47,33],[3.08,34],[3.95,32]];
-function restingPose(t){return idleCels.find(([until])=>t%3.95<until)[1]}
+// A single resting drawing keeps every facial feature and the belt registered.
+// Only the front of the rib cage and the lapels move. Cache the small patch
+// at 32 depths rather than processing the full portrait in the render loop.
+function breathDepth(t){
+ const cycle=t%4.55;
+ const u=cycle<1.75?cycle/1.75:Math.max(0,1-(cycle-1.75)/2.55);
+ return Math.round(32*u*u*(3-2*u));
+}
+const chest={x:159,y:206,w:290,h:250};
+function ribMotion(x,y){
+ const dx=(x-302)/135,dy=(y-321)/108;
+ const surface=Math.max(0,1-dx*dx-dy*dy);
+ const depth=surface*surface;
+ // Lifting the sternum also carries the two lapels slightly outwards.
+ return [3.7*dx*depth, -3.8*depth];
+}
+const restFrames=[];
+let basePatch,offsets;
+function chestFrame(index){
+ if(restFrames[index])return restFrames[index];
+ const {x,y,w,h:height}=chest;
+ const patch=document.createElement('canvas');
+ patch.width=w;patch.height=height;
+ const c=patch.getContext('2d');
+ if(!basePatch){
+  c.drawImage(sprite,crops[0][0]+x,crops[0][1]+y,w,height,0,0,w,height);
+  basePatch=c.getImageData(0,0,w,height);
+  offsets=[];
+  for(let v=0;v<height;v++)for(let u=0;u<w;u++){
+   const [dx,dy]=ribMotion(x+u,y+v);
+   if(dx||dy)offsets.push({u,v,dx,dy});
+  }
+ }
+ const src=basePatch.data,frame=c.createImageData(w,height);
+ const amount=index/32;
+ // Subpixel sampling makes the few pixels of travel continuous. The
+ // transparent border leaves everything outside the chest untouched.
+ for(const {u,v,dx,dy} of offsets){
+  const a=u-dx*amount,b=v-dy*amount;
+  const left=Math.floor(a),top=Math.floor(b),fx=a-left,fy=b-top;
+  const pos=(v*w+u)*4,origin=(top*w+left)*4;
+  for(let ch=0;ch<4;ch++){
+   const i=origin+ch,j=i+w*4;
+   frame.data[pos+ch]=(1-fy)*(src[i]*(1-fx)+src[i+4]*fx)+fy*(src[j]*(1-fx)+src[j+4]*fx);
+  }
+ }
+ c.putImageData(frame,0,0);
+ return restFrames[index]=patch;
+}
 let mx=0,my=0;
 window.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'){mx=e.clientX/innerWidth-.5;my=e.clientY/innerHeight-.5}});
 function resize(){
@@ -132,7 +177,6 @@ function render(t,pose,kick,phase){
   fx.globalCompositeOperation='source-over';
  }
  if(!sprite.naturalWidth)return;
- if(!pose&&!still)pose=restingPose(t);
  const sheetId=pose<32?pose>>2:15+((pose-32)>>2);
  if(!sheetList[sheetId].naturalWidth)pose=0;
  h.clearRect(-700,0,2100,680);
@@ -149,6 +193,10 @@ function render(t,pose,kick,phase){
  const sheet=pose===0?sprite:sheetList[sheetId];
  h.drawImage(sheet,sx,sy,sw,sh,x,y,sw,sh);
  if(!still){
+  if(pose===0){
+   const index=breathDepth(t);
+   if(index)h.drawImage(chestFrame(index),x+chest.x,y+chest.y);
+  }
   const gems=[[[180,266],[466,280],[99,444],[386,366],[511,423],[245,308],[138,325],[334,451]],[[196,266],[408,266],[114,379],[343,355],[488,389],[226,304],[131,314],[347,446]],[[195,280],[416,276],[91,430],[367,356],[520,447],[234,336],[118,350],[400,442]],[[204,260],[431,270],[93,335],[374,378],[553,362],[241,330],[154,334],[434,413]]];
   if(pose>=5&&pose<=7){
    const [gx,gy]=[[402,318],[407,317],[430,318]][pose-5];

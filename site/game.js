@@ -2,7 +2,7 @@ const woo=$('woo'), sound=$('sound');
 const now=()=>performance.now()/1000;
 const HOLD=.235, MAX=3, GAP=.325, TAIL=.21;
 let ctx,master,presence,buffer,enabled=true,owner=null,last=null,combo=[],pressedAt=0;
-const sample=fetch('shout.mp3?v=10').then(r=>r.arrayBuffer()).catch(()=>null);
+const sample=fetch('shout.mp3?v=11').then(r=>r.arrayBuffer()).catch(()=>null);
 const ambience=fetch('stadium.wav').then(r=>r.arrayBuffer()).catch(()=>null);
 let crowdLevel;
 function crowdVolume(value,time=.22){
@@ -177,9 +177,11 @@ function animate(){
   const age=t-active.start;
   pose=age<.034?40:age<.085?41:age<.147?2:age<.21?42:3;
   kick=Math.max(0,1-age/.23);
- }else if(last&&t<last.end+.31){
+ }else if(last&&t<last.end+.25){
   const since=t-last.end;
-  pose=since<.08?43:since<.19?1:40;
+  // Bring the arms in through the closed-mouth poses. Frame 43 belongs
+  // to the entrance and has a completely different expression.
+  pose=since<.12?1:40;
  }
  else if(!motion.matches&&phase>=0){
   pose=acts[actIndex].frames.find(([end])=>phase<end)[1];
