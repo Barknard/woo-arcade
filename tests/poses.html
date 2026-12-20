@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="../site/">
+<title>WOO! • Pose review</title>
+<style>
+body{margin:0;background:#080830;display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+#hero{position:fixed;left:-3000px;width:250vw}
+.arena,#lights,#logo{display:none}
+figure{margin:0;position:relative}
+figure canvas{display:block;width:100%;background:url(arena.png) center/cover}
+figcaption{position:absolute;top:0;left:0;background:#09092acc;color:white;font:14px monospace;padding:4px}
+</style>
+</head><body>
+<div class="arena"></div><canvas id="hero"></canvas><canvas id="logo"></canvas><canvas id="lights"></canvas>
+<script src="art.js?v=10"></script><script src="moves.js?v=10"></script>
+<script>
+window.onload=()=>{
+ const phases=[1.2,1.85,2.02,2.16,2.37,3.27,4.6,5.6,6.4,7.8,8.24,9.3];
+ const cases=phases.map(t=>[16,t]);
+ for(let i=0;i<48;i++)if(i<16||i>=20)cases.push([i,2.4]);
+ for(const [pose,t] of cases){
+  render(t,pose,0,t);
+  const fig=document.createElement('figure'), label=document.createElement('figcaption');
+  const c=document.createElement('canvas');c.width=760;c.height=470;
+  c.getContext('2d').drawImage(hero,500,0,1100,680,0,0,c.width,c.height);
+  label.textContent=pose===16?t+' s':'Frame '+pose;
+  fig.append(c,label);document.body.append(fig);
+ }
+};
+</script>
+</body></html>

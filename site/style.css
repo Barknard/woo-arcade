@@ -1,0 +1,53 @@
+*{box-sizing:border-box}
+body{margin:0;background:#03051b;color:white;font-family:monospace}
+main{position:relative;isolation:isolate;overflow:hidden;width:100%;height:100vh;height:100dvh;min-height:300px;user-select:none;-webkit-user-select:none;--size:min(68vh,120vw);--size:min(68dvh,120vw);--cut:polygon(0 10px,5px 10px,5px 5px,10px 5px,10px 0,calc(100% - 10px) 0,calc(100% - 10px) 5px,calc(100% - 5px) 5px,calc(100% - 5px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 5px) calc(100% - 10px),calc(100% - 5px) calc(100% - 5px),calc(100% - 10px) calc(100% - 5px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 5px),5px calc(100% - 5px),5px calc(100% - 10px),0 calc(100% - 10px))}
+canvas,svg{display:block;image-rendering:pixelated;pointer-events:none}
+.arena,#lights,.shade{position:absolute;inset:0}
+.arena{background:linear-gradient(#07012330,#00093d05 31%,#02002764 82%,#00031b80),url(arena.png) center/100% 100%;image-rendering:pixelated;inset:-1.8%;transform:translate(var(--pan,0px),var(--tilt,0px))}
+#lights{width:100%;height:100%}
+h1{position:absolute;margin:0;left:50%;transform:translate(-50%,-50%);top:11.6%;width:min(67vh,72vw);width:min(67dvh,72vw);filter:drop-shadow(0 5px 0 #080527aa)}
+#logo{width:100%}
+#hero{mask-image:linear-gradient(black 81%,transparent 94%);position:absolute;width:calc(var(--size)*3.33);height:calc(var(--size)*1.08);bottom:11%;left:50%;transform:translateX(-50%);filter:drop-shadow(0 4px 0 #060320) drop-shadow(0 4px 12px #09022060)}
+.shade{background:linear-gradient(transparent 68%,#01012030 74%,#020323bf 83%,#03041bf7 100%);pointer-events:none}
+button{border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:none;color:white;font:inherit}
+button:focus-visible{outline:3px solid white;outline-offset:6px}
+.live,#sound{position:absolute;top:max(3.6vh,env(safe-area-inset-top));background:#040721ed;box-shadow:0 3px #02031b,inset 0 0 0 2px #b8d8ff99;display:flex;align-items:center;justify-content:center}
+.live{left:3vw;gap:10px;height:36px;padding:0 13px}
+.live canvas{width:55px}
+.live i{display:block;width:11px;height:11px;background:#ff2141;box-shadow:0 0 10px red;animation:pulse 2s steps(4) infinite}
+#sound{right:3vw;height:48px;width:50px}
+#sound svg{width:26px}
+#sound:hover{background:#243582}
+#sound[aria-pressed=true] .off,#sound[aria-pressed=false] .waves{display:none}
+#sound[aria-pressed=false]{color:#abb2de}
+.console{position:absolute;left:50%;width:min(89vw,60vh,560px);width:min(86vw,54dvh,515px);transform:translateX(-50%);top:79%;text-align:center}
+#woo{width:100%;display:block;position:relative;aspect-ratio:4.95;min-height:51px;filter:drop-shadow(0 5px 0 #010019cc) drop-shadow(0 6px 16px #010111)}
+.shell,.face{display:flex;clip-path:var(--cut);position:absolute;justify-content:center;align-items:center}
+.shell{inset:0;background:#110921}
+.shell:before{content:"";position:absolute;inset:4px;clip-path:var(--cut);background:linear-gradient(#fffacd 10%,#ffa825 20% 60%,#ee5806 60% 90%,#9b250b 90%)}
+.face{inset:4px 4px 16%;background:linear-gradient(#fffcd0 0 7%,#ffeb75 7% 14%,#ffdc38 14% 51%,#ffcd1f 51% 86%,#ffb217 86% 94%,#f48900 94%);box-shadow:inset 5px 0 #fff7a6,inset -5px 0 #fc9d02}
+.face canvas{width:65%;filter:drop-shadow(0 2px #fff394)}
+@media(hover:hover){#woo:hover .face{filter:brightness(1.09)}}
+#woo.down .shell{top:9%}
+#woo.down .face{bottom:7%;filter:brightness(1.12)}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+@keyframes pulse{50%{opacity:.6}}
+@media(max-aspect-ratio: 1/1){
+ .arena{inset:-1% -23%;background-size:100% 100%}
+ .live{height:30px;gap:6px;padding:0 9px}.live canvas{width:42px}.live i{width:8px;height:8px}
+ #sound{width:44px;height:44px}#sound svg{width:22px}
+ h1{top:11.6%;width:min(65dvh,88vw)}
+ .console{width:min(86vw,54dvh)}
+}
+@media(max-aspect-ratio: 3/5){
+ .live,#sound{top:max(2vh,env(safe-area-inset-top))}
+ h1{top:14.4%;width:min(96vw,51dvh)}
+ .console{top:80%}
+ #hero{bottom:11%}
+}
+@media(max-aspect-ratio: 9/20){main{--size:55dvh}}
+@media(max-height:520px){
+ #woo{min-height:40px}.console{width: min(66vw,75dvh);top:77%}
+ .live,#sound{transform:scale(.8);top:2vh}
+}
+@media(prefers-reduced-motion:reduce){.live i{animation:none}}
