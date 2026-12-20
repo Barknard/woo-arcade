@@ -5,7 +5,7 @@ import re
 import sys
 
 root = Path(__file__).resolve().parent
-site = root / 'site'
+site = root / 'docs'
 out = Path(sys.argv[1]) if len(sys.argv) > 1 else root / 'WOO.html'
 mime = {'.png': 'image/png', '.wav': 'audio/wav', '.mp3': 'audio/mpeg'}
 
